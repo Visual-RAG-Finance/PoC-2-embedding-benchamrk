@@ -1,0 +1,418 @@
+{
+  "bge_m3": {
+    "summary": {
+      "exact_number": {
+        "n": 5,
+        "hit5": 0.6,
+        "hit20": 0.6,
+        "mrr": 0.26666666666666666,
+        "zero_hit_rate": 0.0,
+        "top1_company_acc": 0.4,
+        "avg_ms": 3213.3959999999997,
+        "p95_ms": 6352.017999999999
+      },
+      "exact_code": {
+        "n": 5,
+        "hit5": 0.6,
+        "hit20": 0.8,
+        "mrr": 0.5181818181818182,
+        "zero_hit_rate": 0.0,
+        "top1_company_acc": 1.0,
+        "avg_ms": 2156.942,
+        "p95_ms": 2183.432
+      },
+      "synonym": {
+        "n": 5,
+        "hit5": 0.8,
+        "hit20": 0.8,
+        "mrr": 0.5166666666666666,
+        "zero_hit_rate": 0.0,
+        "top1_company_acc": 1.0,
+        "avg_ms": 2156.694,
+        "p95_ms": 2209.49
+      },
+      "multi_company": {
+        "n": 5,
+        "hit5": 0.8,
+        "hit20": 0.8,
+        "mrr": 0.64,
+        "zero_hit_rate": 0.0,
+        "top1_company_acc": 1.0,
+        "avg_ms": 2150.612,
+        "p95_ms": 2157.044
+      },
+      "OVERALL": {
+        "n": 20,
+        "hit5": 0.7,
+        "hit20": 0.75,
+        "mrr": 0.48537878787878785,
+        "zero_hit_rate": 0.0,
+        "top1_company_acc": 0.85,
+        "avg_ms": 2419.411,
+        "p95_ms": 2479.2060000000038
+      }
+    },
+    "records": [
+      {
+        "id": "q01",
+        "category": "exact_number",
+        "query": "What segment had an operating loss of (4,890) million?",
+        "expected_company": "NVIDIA",
+        "expected_pages": [
+          126
+        ],
+        "first_rank": null,
+        "hit5": 0.0,
+        "hit20": 0.0,
+        "mrr": 0.0,
+        "zero_hit": 0.0,
+        "top1_company": "Alphabet",
+        "top1_page": 44,
+        "company_match_top1": 0.0,
+        "latency_ms": 7389.11
+      },
+      {
+        "id": "q02",
+        "category": "exact_number",
+        "query": "Which company reported net cash used in investing activities of (10,566) million?",
+        "expected_company": "NVIDIA",
+        "expected_pages": [
+          129
+        ],
+        "first_rank": 2,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.5,
+        "zero_hit": 0.0,
+        "top1_company": "Walmart",
+        "top1_page": 45,
+        "company_match_top1": 0.0,
+        "latency_ms": 2157.38
+      },
+      {
+        "id": "q03",
+        "category": "exact_number",
+        "query": "International operating loss (2,656) million and AWS operating income 39,834 million",
+        "expected_company": "Amazon",
+        "expected_pages": [
+          39
+        ],
+        "first_rank": 3,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.3333333333333333,
+        "zero_hit": 0.0,
+        "top1_company": "Amazon",
+        "top1_page": 78,
+        "company_match_top1": 1.0,
+        "latency_ms": 2127.23
+      },
+      {
+        "id": "q04",
+        "category": "exact_number",
+        "query": "Purchases of property and equipment (52,535) million in 2024",
+        "expected_company": "Alphabet",
+        "expected_pages": [
+          61
+        ],
+        "first_rank": null,
+        "hit5": 0.0,
+        "hit20": 0.0,
+        "mrr": 0.0,
+        "zero_hit": 0.0,
+        "top1_company": "Alphabet",
+        "top1_page": 47,
+        "company_match_top1": 1.0,
+        "latency_ms": 2189.61
+      },
+      {
+        "id": "q05",
+        "category": "exact_number",
+        "query": "Interest and dividends income 3,157 million and interest expense (2,935) million",
+        "expected_company": "Microsoft",
+        "expected_pages": [
+          35
+        ],
+        "first_rank": 2,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.5,
+        "zero_hit": 0.0,
+        "top1_company": "NVIDIA",
+        "top1_page": 128,
+        "company_match_top1": 0.0,
+        "latency_ms": 2203.65
+      },
+      {
+        "id": "q06",
+        "category": "exact_code",
+        "query": "NVIDIA FY2024 total revenue",
+        "expected_company": "NVIDIA",
+        "expected_pages": [
+          126
+        ],
+        "first_rank": null,
+        "hit5": 0.0,
+        "hit20": 0.0,
+        "mrr": 0.0,
+        "zero_hit": 0.0,
+        "top1_company": "NVIDIA",
+        "top1_page": 137,
+        "company_match_top1": 1.0,
+        "latency_ms": 2112.56
+      },
+      {
+        "id": "q07",
+        "category": "exact_code",
+        "query": "Where can shareholders access NVIDIA Annual Report on Form 10-K?",
+        "expected_company": "NVIDIA",
+        "expected_pages": [
+          17
+        ],
+        "first_rank": 11,
+        "hit5": 0.0,
+        "hit20": 1.0,
+        "mrr": 0.09090909090909091,
+        "zero_hit": 0.0,
+        "top1_company": "NVIDIA",
+        "top1_page": 87,
+        "company_match_top1": 1.0,
+        "latency_ms": 2153.13
+      },
+      {
+        "id": "q08",
+        "category": "exact_code",
+        "query": "Microsoft FY2024 adjusted non-GAAP operating income and diluted EPS",
+        "expected_company": "Microsoft",
+        "expected_pages": [
+          31
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Microsoft",
+        "top1_page": 31,
+        "company_match_top1": 1.0,
+        "latency_ms": 2171.0
+      },
+      {
+        "id": "q09",
+        "category": "exact_code",
+        "query": "Walmart non-GAAP free cash flow reconciliation to net cash provided by operating activities",
+        "expected_company": "Walmart",
+        "expected_pages": [
+          40
+        ],
+        "first_rank": 2,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.5,
+        "zero_hit": 0.0,
+        "top1_company": "Walmart",
+        "top1_page": 58,
+        "company_match_top1": 1.0,
+        "latency_ms": 2186.54
+      },
+      {
+        "id": "q10",
+        "category": "exact_code",
+        "query": "Alphabet Item 1A Risk Factors SEC reports",
+        "expected_company": "Alphabet",
+        "expected_pages": [
+          15
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Alphabet",
+        "top1_page": 15,
+        "company_match_top1": 1.0,
+        "latency_ms": 2161.48
+      },
+      {
+        "id": "q11",
+        "category": "synonym",
+        "query": "How much did Apple earn in top-line revenue from iPhone and Mac?",
+        "expected_company": "Apple",
+        "expected_pages": [
+          26
+        ],
+        "first_rank": 3,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.3333333333333333,
+        "zero_hit": 0.0,
+        "top1_company": "Apple",
+        "top1_page": 38,
+        "company_match_top1": 1.0,
+        "latency_ms": 2138.21
+      },
+      {
+        "id": "q12",
+        "category": "synonym",
+        "query": "What were Alphabet's annual advertising earnings from Search and YouTube?",
+        "expected_company": "Alphabet",
+        "expected_pages": [
+          40
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Alphabet",
+        "top1_page": 40,
+        "company_match_top1": 1.0,
+        "latency_ms": 2119.99
+      },
+      {
+        "id": "q13",
+        "category": "synonym",
+        "query": "How much did NVIDIA spend on product innovation and engineering in 2024?",
+        "expected_company": "NVIDIA",
+        "expected_pages": [
+          127
+        ],
+        "first_rank": null,
+        "hit5": 0.0,
+        "hit20": 0.0,
+        "mrr": 0.0,
+        "zero_hit": 0.0,
+        "top1_company": "NVIDIA",
+        "top1_page": 160,
+        "company_match_top1": 1.0,
+        "latency_ms": 2220.79
+      },
+      {
+        "id": "q14",
+        "category": "synonym",
+        "query": "How much cash did Walmart spend on capital expenditures in 2024?",
+        "expected_company": "Walmart",
+        "expected_pages": [
+          40
+        ],
+        "first_rank": 4,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.25,
+        "zero_hit": 0.0,
+        "top1_company": "Walmart",
+        "top1_page": 34,
+        "company_match_top1": 1.0,
+        "latency_ms": 2164.29
+      },
+      {
+        "id": "q15",
+        "category": "synonym",
+        "query": "What was Apple's bottom-line profit and comprehensive earnings in 2024?",
+        "expected_company": "Apple",
+        "expected_pages": [
+          33
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Apple",
+        "top1_page": 33,
+        "company_match_top1": 1.0,
+        "latency_ms": 2140.19
+      },
+      {
+        "id": "q16",
+        "category": "multi_company",
+        "query": "Apple 2024 net sales by geographic region Americas Europe Greater China",
+        "expected_company": "Apple",
+        "expected_pages": [
+          25
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Apple",
+        "top1_page": 25,
+        "company_match_top1": 1.0,
+        "latency_ms": 2146.75
+      },
+      {
+        "id": "q17",
+        "category": "multi_company",
+        "query": "Walmart 2024 operating income and gross profit percentage of net sales",
+        "expected_company": "Walmart",
+        "expected_pages": [
+          38
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Walmart",
+        "top1_page": 38,
+        "company_match_top1": 1.0,
+        "latency_ms": 2155.38
+      },
+      {
+        "id": "q18",
+        "category": "multi_company",
+        "query": "Alphabet 2024 consolidated revenues and cost of revenues",
+        "expected_company": "Alphabet",
+        "expected_pages": [
+          39
+        ],
+        "first_rank": null,
+        "hit5": 0.0,
+        "hit20": 0.0,
+        "mrr": 0.0,
+        "zero_hit": 0.0,
+        "top1_company": "Alphabet",
+        "top1_page": 58,
+        "company_match_top1": 1.0,
+        "latency_ms": 2138.5
+      },
+      {
+        "id": "q19",
+        "category": "multi_company",
+        "query": "Amazon 2024 net cash provided by operating activities and purchases of property and equipment",
+        "expected_company": "Amazon",
+        "expected_pages": [
+          40
+        ],
+        "first_rank": 5,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 0.2,
+        "zero_hit": 0.0,
+        "top1_company": "Amazon",
+        "top1_page": 67,
+        "company_match_top1": 1.0,
+        "latency_ms": 2157.46
+      },
+      {
+        "id": "q20",
+        "category": "multi_company",
+        "query": "Apple 2024 total operating expenses and R&D expense growth",
+        "expected_company": "Apple",
+        "expected_pages": [
+          27
+        ],
+        "first_rank": 1,
+        "hit5": 1.0,
+        "hit20": 1.0,
+        "mrr": 1.0,
+        "zero_hit": 0.0,
+        "top1_company": "Apple",
+        "top1_page": 27,
+        "company_match_top1": 1.0,
+        "latency_ms": 2154.97
+      }
+    ]
+  }
+}
