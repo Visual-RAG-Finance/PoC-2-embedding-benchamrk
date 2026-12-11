@@ -345,26 +345,87 @@ CHUNKER_REGISTRY = {
 }
 
 
-def load_or_build_chunks(chunker_name: str, force_rebuild: bool = False) -> list[dict]:
-    """Load cached chunks for chunker_name, or build from data/extracted/*.json."""
+def load_or_build_chunks_with_meta(
+    chunker_name: str,
+    force_rebuild: bool = False,
+    extracted_dir: Path | None = None,
+    cache_dir: Path | None = None,
+    pdf_dir: Path | None = None,
+) -> tuple[list[dict], dict]:
+    """
+    Load corpus-verified cached chunks for chunker_name, or build from extracted JSONs.
+
+    Caches are keyed and validated by a SHA-256 corpus fingerprint so a changed
+    corpus can never silently reuse stale chunks.
+    """
+    from pipeline.provenance import compute_chunks_fingerprint, compute_corpus_fingerprint
+
     if chunker_name not in CHUNKER_REGISTRY:
         raise ValueError(f"Unknown chunker '{chunker_name}'. Choices: {list(CHUNKER_REGISTRY)}")
 
-    # Fast reuse of existing data/chunks.json for fixed_v1
-    legacy_file = PROJECT_DIR / "data" / "chunks.json"
-    if chunker_name == "fixed_v1" and not force_rebuild and legacy_file.exists():
-        return json.loads(legacy_file.read_text(encoding="utf-8"))
+    active_extracted = extracted_dir or EXTRACTED_DIR
+    active_cache = cache_dir or CACHE_DIR
+    active_pdf = pdf_dir if pdf_dir is not None else (PROJECT_DIR / "data" / "raw_pdfs")
 
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_file = CACHE_DIR / f"chunks_{chunker_name}.json"
-    if cache_file.exists() and not force_rebuild:
-        return json.loads(cache_file.read_text(encoding="utf-8"))
+    corpus_fp, _ = compute_corpus_fingerprint(active_extracted, active_pdf)
+    fp12 = corpus_fp[:12]
+
+    active_cache.mkdir(parents=True, exist_ok=True)
+    cache_file = active_cache / f"chunks_{chunker_name}__{fp12}.json"
+    meta_file = active_cache / f"chunks_{chunker_name}__{fp12}.meta.json"
+
+    if cache_file.exists() and meta_file.exists() and not force_rebuild:
+        saved_meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        if (
+            saved_meta.get("corpus_fingerprint") == corpus_fp
+            and saved_meta.get("chunker") == chunker_name
+        ):
+            chunks = json.loads(cache_file.read_text(encoding="utf-8"))
+            if compute_chunks_fingerprint(chunks) == saved_meta.get("chunks_fingerprint"):
+                return chunks, {
+                    "cached": True,
+                    "source": str(cache_file),
+                    "corpus_fingerprint": corpus_fp,
+                    "chunks_fingerprint": saved_meta["chunks_fingerprint"],
+                    "n_chunks": len(chunks),
+                }
 
     fn = CHUNKER_REGISTRY[chunker_name]
     all_chunks: list[dict] = []
-    for json_path in sorted(EXTRACTED_DIR.glob("*.json")):
+    for json_path in sorted(active_extracted.glob("*.json")):
         doc_data = json.loads(json_path.read_text(encoding="utf-8"))
         all_chunks.extend(fn(doc_data, json_path.stem))
 
+    chunks_fp = compute_chunks_fingerprint(all_chunks)
+    meta_payload = {
+        "chunker": chunker_name,
+        "corpus_fingerprint": corpus_fp,
+        "chunks_fingerprint": chunks_fp,
+        "n_chunks": len(all_chunks),
+        "source": str(cache_file),
+    }
     cache_file.write_text(json.dumps(all_chunks, ensure_ascii=False, indent=2), encoding="utf-8")
-    return all_chunks
+    meta_file.write_text(json.dumps(meta_payload, indent=2), encoding="utf-8")
+    return all_chunks, {
+        "cached": False,
+        "source": str(cache_file),
+        "corpus_fingerprint": corpus_fp,
+        "chunks_fingerprint": chunks_fp,
+        "n_chunks": len(all_chunks),
+    }
+
+
+def load_or_build_chunks(
+    chunker_name: str,
+    force_rebuild: bool = False,
+    extracted_dir: Path | None = None,
+    cache_dir: Path | None = None,
+) -> list[dict]:
+    """Load corpus-verified cached chunks for chunker_name, or build from extracted JSONs."""
+    chunks, _ = load_or_build_chunks_with_meta(
+        chunker_name,
+        force_rebuild=force_rebuild,
+        extracted_dir=extracted_dir,
+        cache_dir=cache_dir,
+    )
+    return chunks

@@ -3,8 +3,10 @@
 > **Shared Benchmark:** 7 Financial PDFs (`450` pages) · **24 Shared Questions** (`data/questions.json`, commit `b102fee`)  
 > **Pairs:**
 > - **Story 1 — Pair A (`poc-visual/`):** Taing Sothyvan, Hem Eamsocheat *(Parsing + `Qwen3` vs. Visual Crops + `Qwen2.5-VL`)*
-> - **Story 2 — Pair B (`poc-retrieval/`):** Seu PuthPissoth, Yeat David *(Hybrid `BGE-M3 + BM25 + RRF + bge-reranker-v2-m3`)* — **Filled (verified from `results/story2_comparison_results.json` & `results/story2_per_query.csv`)**
-> - **Story 3 — Pair C (`poc-vision-rag/`):** Saoly Thang, Tiek Chhunhour *(Vision-First `ColQwen2` + `Qwen2.5-VL`)* — **Pre-filled**
+> - **Story 2 — Pair B (`poc-retrieval/`):** Seu PuthPissoth, Yeat David *(Hybrid `BGE-M3 + BM25 + RRF + bge-reranker-v2-m3`)* — **Original Baseline Preserved (chunk-based metrics & earlier double-sigmoid reranker; page-collapsed & current-code reranker rerun pending)**
+> - **Story 3 — Pair C (`poc-vision-rag/`):** Saoly Thang, Tiek Chhunhour *(Vision-First `ColQwen2` + `Qwen2.5-VL`)* — **Pre-filled (page-based metrics)**
+>
+> **Cross-Story Comparison Caveat:** Story 2's preserved baseline numbers below are **chunk-based** (Top-5 chunks) and used the **earlier double-sigmoid** reranker implementation, whereas Story 3 reports **page-based** metrics (Top-5 unique pages). Do not treat Story 2 chunk metrics and Story 3 page metrics as directly identical until Story 2's reproducible page-collapsed rerun completes. All OCR and GPU speed remarks for Story 2 are **untested proposals**.
 
 ---
 
@@ -21,16 +23,16 @@
 | Dimension | Story 1 *(Pair A — Visual Reading)* | Story 2 *(Pair B — Hybrid Retrieval)* | Story 3 *(Pair C — Vision-First `ColQwen2`)* |
 | :--- | :---: | :---: | :--- |
 | **Core Stack** | `PyMuPDF + Docling + Tesseract + Qwen3` vs. `Crops + Qwen2.5-VL` | `pdfplumber + recursive_500t + BGE-M3 + sqlite-vec/FTS5 + RRF + bge-reranker-v2-m3 (max_len=512)` | `ColQwen2` (4-bit NF4) + `Qwen2.5-VL:3b` (`768 px`) |
-| **Retrieval Hit@1** | *N/A or TBD* | **`55.0%`** (`11/20`) Hybrid+Rerank · **`65.0%`** (`13/20`) Dense / Hybrid RRF | **`90.0%`** (`18/20`) |
-| **Retrieval Hit@5 / Recall@5** | *N/A or TBD* | **`70.0%`** (`14/20`) Hybrid+Rerank · **`75.0%`** (`15/20`) Dense *(5 misses on zero-text scans/slide image)* | **`95.0%`** (`19/20`) |
-| **Retrieval MRR** | *N/A or TBD* | **`0.617`** Hybrid+Rerank · **`0.700`** Dense · **`0.665`** Hybrid RRF | **`0.925`** |
+| **Retrieval Hit@1** | *N/A or TBD* | **`55.0%` Chunk** (`11/20`) Hybrid+Rerank · **`65.0%` Chunk** (`13/20`) Dense / Hybrid RRF *(Page-based: pending rerun)* | **`90.0%` Page** (`18/20`) |
+| **Retrieval Hit@5 / Recall@5** | *N/A or TBD* | **`70.0%` Chunk Hit@5** (`14/20`) Hybrid+Rerank · **`75.0%` Chunk Hit@5** (`15/20`) Dense *(5 misses on zero-text scans/slide image; Page-based Hit@5 / Mean Recall@5 / Coverage@5: pending rerun)* | **`95.0%` Page** (`19/20`) |
+| **Retrieval MRR** | *N/A or TBD* | **`0.617` Chunk MRR@10** Hybrid+Rerank · **`0.700`** Dense · **`0.665`** Hybrid RRF *(Page MRR@5: pending rerun)* | **`0.925` Page** |
 | **QA Accuracy (20 Answerable)** | *[TBD — Text vs. Crop VLM]* | *N/A (Retrieval-only Story 2 PoC)* | **`30.0%` strict** (`6/20`) · `50.0%` w/ partial (`+4` partial) |
-| **Out-of-Scope Refusal (`Q21–Q24`)** | *[TBD]* | **`50.0%`** (`2/4` refused: `Q21` Tesla, `Q23` NVIDIA; `Q22` forecast & `Q24` year-trap need LLM `NOT_COVERED` gate) | **`75.0%`** (`3/4` `NOT_COVERED`; `Q24` year trap) |
-| **Peak VRAM / RAM** | *[TBD]* | **`0.0 GB` VRAM** (CPU-only) · **`3.15 GB` RAM** (rerank) · `0.21 GB` Python RAM (+ Ollama `1.2 GB`) | **`2.93 GB` VRAM** (4-bit GPU) · `82.8 MB` index RAM |
+| **Out-of-Scope Refusal (`Q21–Q24`)** | *[TBD]* | **`50.0%` (earlier double-sigmoid baseline)** (`2/4` refused at `0.60`: `Q21` Tesla, `Q23` NVIDIA; **unvalidated on current explicit single-sigmoid code**) | **`75.0%`** (`3/4` `NOT_COVERED`; `Q24` year trap) |
+| **Peak VRAM / RAM** | *[TBD]* | **`0.0 GB` VRAM** (CPU-only) · **`3.15 GB` RAM** (rerank) · `0.21 GB` Python RAM *(Ollama daemon RAM not measured in Python RSS)* | **`2.93 GB` VRAM** (4-bit GPU) · `82.8 MB` index RAM |
 | **Index / Parse Time (`450p`)** | *[TBD]* | `0.21s` chunk + **`18.60 min`** (`1,115.7s` CPU Ollama `bge-m3`, `884` chunks) + `0.31s` SQLite index | **`16.69 min`** (4-bit GPU) · `40.50s` PNG render |
 | **Index Disk Size (`450p`)** | *[TBD]* | **`6.03 MB`** (`sqlite-vec` + `FTS5` `.db`, **`13.8×` smaller** than Story 3) | **`83.02 MB`** (`339,142` patch vectors) |
-| **Avg Query Latency** | *[TBD]* | **`29.42s`** Hybrid+Rerank (CPU `max_len=512`) · **`2.26s`** Dense CPU · **`3.0 ms`** BM25 | **`20.12s/query`** (`1.29s` ret + `18.83s` GPU VLM) |
-| **Role in Final System** | *[TBD]* | **Core text/table retrieval backbone** (pair with Story 1 Docling+Tesseract OCR for scans & GPU `fp16` reranker) | **Defer full-page VLM to Phase 2; use selective crop/scan routing** |
+| **Avg Query Latency** | *[TBD]* | **`29.42s`** Hybrid+Rerank *(cached Stage-1 query vector + CPU `max_len=512` rerank)* · **`2.26s`** Dense CPU *(uncached)* · **`8.3 ms`** Hybrid RRF *(cached query vector)* · **`3.0 ms`** BM25 | **`20.12s/query`** (`1.29s` ret + `18.83s` GPU VLM) |
+| **Role in Final System** | *[TBD]* | **Proposed core text/table retrieval backbone** *(untested proposals: pair with Story 1 OCR for scans & benchmark GPU `fp16` reranker)* | **Defer full-page VLM to Phase 2; use selective crop/scan routing** |
 
 ---
 
@@ -53,7 +55,7 @@
 | Track & Hardware Tier | Precision / Setup | Prep / Index Time (`450p`) | Peak VRAM / RAM | Disk Footprint | Avg Query Latency | Fits 4 GB Laptop? |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Story 1 (Pair A)** — *[Hardware]* | *[TBD]* | *[TBD]* | *[TBD]* | *[TBD]* | *[TBD]* | *[TBD]* |
-| **Story 2 (Pair B)** — `i5-13420H` · `16 GB` RAM (CPU-only) | `BGE-M3` (Ollama CPU) + `sqlite-vec`/`FTS5` + `bge-reranker-v2-m3` (`fp32`, `max_len=512`) | `0.21s` chunk + **`18.60 min`** embed (`0.79 ch/s`) + `0.31s` index | **`0.0 GB` VRAM** · **`3.15 GB` RAM** (rerank) | **`6.03 MB`** (`sqlite-vec` + `FTS5`) | **`29.42s`** Hybrid+Rerank (`2.26s` dense, `3.0 ms` BM25) | **Yes** (CPU RAM only; use GPU `fp16` on server for `<1s` rerank) |
+| **Story 2 (Pair B)** — `i5-13420H` · `16 GB` RAM (CPU-only) | `BGE-M3` (Ollama CPU) + `sqlite-vec`/`FTS5` + `bge-reranker-v2-m3` (`fp32`, `max_len=512`) | `0.21s` chunk + **`18.60 min`** embed (`0.79 ch/s`) + `0.31s` index | **`0.0 GB` VRAM** · **`3.15 GB` RAM** (rerank) | **`6.03 MB`** (`sqlite-vec` + `FTS5`) | **`29.42s`** Hybrid+Rerank *(cached Stage-1)* · `2.26s` dense *(uncached)* · `8.3 ms` Hybrid *(cached)* · `3.0 ms` BM25 | **Yes** (CPU RAM only; GPU `fp16` rerank latency is an **untested proposal**) |
 | **Story 3 (Pair C)** — RTX 3050 4 GB | `ColQwen2` **4-bit NF4** + `qwen2.5vl:3b` (`768 px`) | `40.50s` render + **`16.69 min`** index | **`2.93 GB` VRAM** | `142.1 MB` PNG + **`83.02 MB`** idx | **`20.12s`** (`1.29s` ret + `18.83s` VLM) | **Yes** (`0` OOM, `~1.17 GiB` free) |
 | **Story 3 (Pair C)** — RTX 3050 4 GB | `ColQwen2` **FP16** *(20p probe)* | `~2.44 hrs` projected (`8.76×` slower) | **`4.97 GB` VRAM** *(spill / OOM)* | `~83 MB` idx | — | **No** (exceeds 4 GB at load) |
 | **Story 3 (Pair C)** — CPU-only | `ColQwen2` **BF16** *(4p probe)* + CPU VLM | `~17.24 hrs` projected (`62.0×` slower) | CPU RAM | `~83 MB` idx | `67.7–86.5s` VLM (1 img) | N/A (too slow) |
@@ -69,12 +71,12 @@
 
 ### Story 2 — Pair B (`poc-retrieval/`)
 - **Dense vs. BM25 vs. Hybrid+Reranker impact:**
-  - On digital pages, text+table retrieval is very strong: **`100%` Recall@5 on `digital_prose` (`4/4`)**, **`100%` Recall@5 on `visual_chart` (`5/5` slides located via titles/captions)**, and **`75%` on `complex_table` (`3/4`)**—using only **`6.03 MB`** of disk (`13.8×` smaller than Story 3's `83.02 MB` visual index).
-  - Overall `Hit@5` (`70.0%` Hybrid+Rerank, `75.0%` Dense) was capped at `75.0%` (`15/20`) because `pdfplumber` has **no OCR**—missing `Q14, Q15, Q17, Q20` on zero-text scanned PDFs (`MDF` & `Rwanda PFM`) and `Q08` on a rasterized table slide. Pairing Story 2 retrieval with Story 1's **Docling + Tesseract OCR** removes that ceiling.
-  - Across strategies, `Dense` (`Hit@5 = 75.0%`, `MRR = 0.700`) outperformed standalone `BM25` (`65.0%`, `MRR = 0.574`, `2.4–3.0 ms`) on multi-sentence natural questions, while `bge-reranker-v2-m3` (`max_length=512`) lifted `Hybrid RRF` `Hit@5` from `65.0% → 70.0%` (e.g., promoting `Q07` from `#6 → #3`) and cut CPU rerank latency from `48.4s` (un-truncated) to `29.4s` (still needs GPU `fp16` on the company server).
-- **Recommended `MIN_RELEVANCE_SCORE` threshold:**
-  - **Recommended:** **`0.30–0.40`** on native single-sigmoid `[0.0, 1.0]` `bge-reranker-v2-m3` scores *(note: this PoC run applied a double-sigmoid, mapping `0.40` single-sigmoid → `0.60`, where out-of-scope refusal was `2/4 = 50%` with `1/20 = 5%` false refusal on zero-text `Q15`; `pipeline/rerankers.py` has now been patched to single-sigmoid)*.
-  - The score gate cleanly caught **missing-entity** out-of-scope queries (`Q21` Tesla, `Q23` NVIDIA FY25), whereas **same-entity year/forecast traps** (`Q22` MSCI FY2026 forecast, `Q24` El Paso FY2025) still scored high—proving why our architecture requires **both** Stage-1 `MIN_RELEVANCE_SCORE` *and* Stage-2 LLM `NOT_COVERED` prompt gating.
+  - On digital pages in the original **chunk-based** baseline, text+table retrieval reached **`100%` Chunk Hit@5 on `digital_prose` (`4/4`)**, **`100%` Chunk Hit@5 on `visual_chart` (`5/5` slides located via titles/captions)**, and **`75%` on `complex_table` (`3/4`)**—using only **`6.03 MB`** of disk (`13.8×` smaller than Story 3's `83.02 MB` visual index).
+  - Overall **Chunk `Hit@5`** (`70.0%` Hybrid+Rerank, `75.0%` Dense) was capped at `75.0%` (`15/20`) because `pdfplumber` has **no OCR**—missing `Q14, Q15, Q17, Q20` on zero-text scanned PDFs (`MDF` & `Rwanda PFM`) and `Q08` on a rasterized table slide. *(Untested proposal: pairing Story 2 retrieval with Story 1's Docling + Tesseract OCR is hypothesized to address scanned pages, pending empirical verification.)*
+  - Across strategies, `Dense` (`Chunk Hit@5 = 75.0%`, `Chunk MRR@10 = 0.700`) outperformed standalone `BM25` (`65.0%`, `MRR = 0.574`, `2.4–3.0 ms`) on multi-sentence natural questions, while `bge-reranker-v2-m3` (`max_length=512`) lifted `Hybrid RRF` `Chunk Hit@5` from `65.0% → 70.0%` (e.g., promoting `Q07` from `#6 → #3`) at `29.42s/query` on CPU *(cached Stage-1 query vector; GPU `fp16` latency is an untested proposal)*.
+- **Out-of-Scope `MIN_RELEVANCE_SCORE` threshold *(Earlier Double-Sigmoid Baseline — Fresh Validation Required)*:**
+  - **Preserved baseline observation:** In the earlier double-sigmoid run, threshold `0.60` refused `2/4 = 50%` of OOS queries (`Q21` Tesla, `Q23` NVIDIA FY25) with `1/20 = 5%` false refusal (zero-text `Q15`). Because `pipeline/rerankers.py` now uses explicit single-sigmoid conversion from raw logits, **no threshold is validated on current code yet**.
+  - **Same-entity temporal/forecast traps** (`Q22` MSCI FY2026 forecast, `Q24` El Paso FY2025) scored high under retrieval because those organizations exist in the 2024 corpus—motivating **Stage-2 LLM `NOT_COVERED` prompt gating** *(untested proposal in this retrieval-only PoC)*.
 - **Financial punctuation / table token findings:**
   - Standard alphanumeric tokenization (`[a-z0-9]+`) breaks comma-separated numbers (`4,200 → ['4', '200']`), strips accounting negative parentheses (`(4,890) → ['4', '890']`), and splits `10-K → ['10', 'k']`; our prior multi-company ablation proved financial tokenization (`4200`, `neg_4890`, `10-k`) raised `exact_number` `Recall@5` to `100%` (`MRR 0.87`), while naive `FY2024 → fiscal` expansion caused score dilution on date-headed tables.
   - Prepending `[Company | Document | Page | Type]` headers and capping oversized tables (`recursive_500t`, `884` chunks) achieved **`85.0%` `Co@1`** (including `100%` across all digital categories) and kept index size to **`6.03 MB`**.

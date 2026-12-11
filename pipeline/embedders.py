@@ -9,6 +9,7 @@ Competitors:
   - st_e5_base    : intfloat/multilingual-e5-base (query:/passage:), 768d, 512 tokens
 """
 
+import json
 import time
 from pathlib import Path
 
@@ -28,6 +29,7 @@ def l2_normalize(vectors: np.ndarray) -> np.ndarray:
 class BaseEmbedder:
     name: str
     dim: int
+    model_id: str = ""
 
     def embed_passages(self, texts: list[str], batch_size: int = 16) -> np.ndarray:
         raise NotImplementedError
@@ -40,6 +42,7 @@ class OllamaEmbedder(BaseEmbedder):
     def __init__(self, name: str, model_tag: str, dim: int):
         self.name = name
         self.model_tag = model_tag
+        self.model_id = model_tag
         self.dim = dim
 
     def _call(self, texts: list[str]) -> np.ndarray:
@@ -145,35 +148,67 @@ def load_or_build_embeddings(
     chunks: list[dict],
     batch_size: int = 16,
     force_rebuild: bool = False,
+    cache_dir: Path | None = None,
 ) -> tuple[np.ndarray, dict]:
-    """Load cached embeddings or compute and cache them in data/cache/."""
-    # Fast reuse of existing data/embeddings.npy for fixed_v1 + ollama_bge_m3
-    legacy_npy = PROJECT_DIR / "data" / "embeddings.npy"
-    if (
-        chunker_name == "fixed_v1"
-        and embedder.name == "ollama_bge_m3"
-        and not force_rebuild
-        and legacy_npy.exists()
-    ):
-        arr = l2_normalize(np.load(legacy_npy).astype(np.float32))
-        if arr.shape[0] == len(chunks):
-            return arr, {"cached": True, "source": str(legacy_npy), "encode_time_s": 0.0}
+    """
+    Load chunk-fingerprint-verified cached embeddings, or compute and cache them.
 
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_npy = CACHE_DIR / f"emb_{chunker_name}__{embedder.name}.npy"
-    if cache_npy.exists() and not force_rebuild:
-        arr = l2_normalize(np.load(cache_npy).astype(np.float32))
-        if arr.shape[0] == len(chunks):
-            return arr, {"cached": True, "source": str(cache_npy), "encode_time_s": 0.0}
+    Validates both chunk-content SHA-256 fingerprint and embedder identity so
+    stale caches from a different corpus or model can never be reused silently.
+    """
+    from pipeline.provenance import compute_chunks_fingerprint
+
+    active_cache = cache_dir or CACHE_DIR
+    active_cache.mkdir(parents=True, exist_ok=True)
+
+    chunks_fp = compute_chunks_fingerprint(chunks)
+    fp12 = chunks_fp[:12]
+    model_id = getattr(embedder, "model_id", None) or getattr(embedder, "model_tag", embedder.name)
+
+    cache_npy = active_cache / f"emb_{chunker_name}__{embedder.name}__{fp12}.npy"
+    meta_file = active_cache / f"emb_{chunker_name}__{embedder.name}__{fp12}.meta.json"
+
+    if cache_npy.exists() and meta_file.exists() and not force_rebuild:
+        saved_meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        if (
+            saved_meta.get("chunks_fingerprint") == chunks_fp
+            and saved_meta.get("embedder") == embedder.name
+            and saved_meta.get("model_id") == model_id
+            and saved_meta.get("n_chunks") == len(chunks)
+        ):
+            arr = l2_normalize(np.load(cache_npy).astype(np.float32))
+            if arr.shape[0] == len(chunks) and arr.shape[1] == embedder.dim:
+                return arr, {
+                    "cached": True,
+                    "source": str(cache_npy),
+                    "chunks_fingerprint": chunks_fp,
+                    "embedder": embedder.name,
+                    "model_id": model_id,
+                    "encode_time_s": 0.0,
+                }
 
     t0 = time.perf_counter()
     texts = [c["content"] for c in chunks]
     arr = embedder.embed_passages(texts, batch_size=batch_size)
     dt = time.perf_counter() - t0
     np.save(cache_npy, arr)
+    meta_payload = {
+        "chunker": chunker_name,
+        "embedder": embedder.name,
+        "model_id": model_id,
+        "dim": int(arr.shape[1]),
+        "n_chunks": len(chunks),
+        "chunks_fingerprint": chunks_fp,
+        "encode_time_s": round(dt, 2),
+        "chunks_per_sec": round(len(chunks) / max(dt, 1e-6), 2),
+    }
+    meta_file.write_text(json.dumps(meta_payload, indent=2), encoding="utf-8")
     return arr, {
         "cached": False,
         "source": str(cache_npy),
+        "chunks_fingerprint": chunks_fp,
+        "embedder": embedder.name,
+        "model_id": model_id,
         "encode_time_s": round(dt, 2),
         "chunks_per_sec": round(len(chunks) / max(dt, 1e-6), 2),
     }
