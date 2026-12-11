@@ -3,10 +3,10 @@
 > **Shared Benchmark:** 7 Financial PDFs (`450` pages) · **24 Shared Questions** (`data/questions.json`, commit `b102fee`)  
 > **Pairs:**
 > - **Story 1 — Pair A (`poc-visual/`):** Taing Sothyvan, Hem Eamsocheat *(Parsing + `Qwen3` vs. Visual Crops + `Qwen2.5-VL`)*
-> - **Story 2 — Pair B (`poc-retrieval/`):** Seu PuthPissoth, Yeat David *(Hybrid `BGE-M3 + BM25 + RRF + bge-reranker-v2-m3`)* — **Original Baseline Preserved (chunk-based metrics & earlier double-sigmoid reranker; page-collapsed & current-code reranker rerun pending)**
+> - **Story 2 — Pair B (`poc-retrieval/`):** Seu PuthPissoth, Yeat David *(Hybrid `BGE-M3 + BM25 + RRF + bge-reranker-v2-m3`)* — **Original Baseline Preserved (`results/story2_comparison_results.json`) + Verified Reproducible Rerun (`results/story2_reproducible_results.json`: page-collapsed metrics, verified PDF SHA-256 hashes, explicit `raw_logit_sigmoid` reranker)**
 > - **Story 3 — Pair C (`poc-vision-rag/`):** Saoly Thang, Tiek Chhunhour *(Vision-First `ColQwen2` + `Qwen2.5-VL`)* — **Pre-filled (page-based metrics)**
 >
-> **Cross-Story Comparison Caveat:** Story 2's preserved baseline numbers below are **chunk-based** (Top-5 chunks) and used the **earlier double-sigmoid** reranker implementation, whereas Story 3 reports **page-based** metrics (Top-5 unique pages). Do not treat Story 2 chunk metrics and Story 3 page metrics as directly identical until Story 2's reproducible page-collapsed rerun completes. All OCR and GPU speed remarks for Story 2 are **untested proposals**.
+> **Cross-Story Comparison Note:** Story 2 below reports both the preserved original chunk-based baseline and the verified **page-collapsed** (`first_occurrence_max_score`) rerun so Story 2 vs. Story 3 is directly comparable on unique pages. All OCR and GPU speed remarks for Story 2 remain **untested proposals**.
 
 ---
 
@@ -23,15 +23,15 @@
 | Dimension | Story 1 *(Pair A — Visual Reading)* | Story 2 *(Pair B — Hybrid Retrieval)* | Story 3 *(Pair C — Vision-First `ColQwen2`)* |
 | :--- | :---: | :---: | :--- |
 | **Core Stack** | `PyMuPDF + Docling + Tesseract + Qwen3` vs. `Crops + Qwen2.5-VL` | `pdfplumber + recursive_500t + BGE-M3 + sqlite-vec/FTS5 + RRF + bge-reranker-v2-m3 (max_len=512)` | `ColQwen2` (4-bit NF4) + `Qwen2.5-VL:3b` (`768 px`) |
-| **Retrieval Hit@1** | *N/A or TBD* | **`55.0%` Chunk** (`11/20`) Hybrid+Rerank · **`65.0%` Chunk** (`13/20`) Dense / Hybrid RRF *(Page-based: pending rerun)* | **`90.0%` Page** (`18/20`) |
-| **Retrieval Hit@5 / Recall@5** | *N/A or TBD* | **`70.0%` Chunk Hit@5** (`14/20`) Hybrid+Rerank · **`75.0%` Chunk Hit@5** (`15/20`) Dense *(5 misses on zero-text scans/slide image; Page-based Hit@5 / Mean Recall@5 / Coverage@5: pending rerun)* | **`95.0%` Page** (`19/20`) |
-| **Retrieval MRR** | *N/A or TBD* | **`0.617` Chunk MRR@10** Hybrid+Rerank · **`0.700`** Dense · **`0.665`** Hybrid RRF *(Page MRR@5: pending rerun)* | **`0.925` Page** |
+| **Retrieval Hit@1** | *N/A or TBD* | **`55.0%` Page & Chunk** (`11/20`) Hybrid+Rerank · **`65.0%` Page & Chunk** (`13/20`) Dense / Hybrid RRF | **`90.0%` Page** (`18/20`) |
+| **Retrieval Hit@5 / Recall@5** | *N/A or TBD* | **`70.0%` Page Hit@5** (`67.5%` Mean Recall@5, `65.0%` Complete Cov@5) Hybrid+Rerank · **`75.0%` Page Hit@5 / Mean Recall@5 / Cov@5** (`15/20`) Dense *(5 misses on zero-text scans/slide image)* | **`95.0%` Page** (`19/20`) |
+| **Retrieval MRR** | *N/A or TBD* | **`0.617` Page MRR@5** Hybrid+Rerank · **`0.700`** Dense · **`0.650`** Hybrid RRF *(Chunk MRR@10: `0.617` / `0.700` / `0.665`)* | **`0.925` Page** |
 | **QA Accuracy (20 Answerable)** | *[TBD — Text vs. Crop VLM]* | *N/A (Retrieval-only Story 2 PoC)* | **`30.0%` strict** (`6/20`) · `50.0%` w/ partial (`+4` partial) |
-| **Out-of-Scope Refusal (`Q21–Q24`)** | *[TBD]* | **`50.0%` (earlier double-sigmoid baseline)** (`2/4` refused at `0.60`: `Q21` Tesla, `Q23` NVIDIA; **unvalidated on current explicit single-sigmoid code**) | **`75.0%`** (`3/4` `NOT_COVERED`; `Q24` year trap) |
-| **Peak VRAM / RAM** | *[TBD]* | **`0.0 GB` VRAM** (CPU-only) · **`3.15 GB` RAM** (rerank) · `0.21 GB` Python RAM *(Ollama daemon RAM not measured in Python RSS)* | **`2.93 GB` VRAM** (4-bit GPU) · `82.8 MB` index RAM |
-| **Index / Parse Time (`450p`)** | *[TBD]* | `0.21s` chunk + **`18.60 min`** (`1,115.7s` CPU Ollama `bge-m3`, `884` chunks) + `0.31s` SQLite index | **`16.69 min`** (4-bit GPU) · `40.50s` PNG render |
+| **Out-of-Scope Refusal (`Q21–Q24`)** | *[TBD]* | **`50.0%` validated (`raw_logit_sigmoid`, `τ ∈ [0.20, 0.50]`)** (`2/4` refused: `Q21` `0.176`, `Q23` `0.036`; `1/20 = 5.0%` false refusal on zero-text `Q15`; `Q22` `0.966` & `Q24` `0.999` need LLM `NOT_COVERED` gate) | **`75.0%`** (`3/4` `NOT_COVERED`; `Q24` year trap) |
+| **Peak VRAM / RAM** | *[TBD]* | **`0.0 GB` VRAM** (CPU-only) · **`3.07–3.15 GB` RAM** (rerank) · `0.21 GB` Python index RAM *(Ollama daemon RAM not measured in Python RSS)* | **`2.93 GB` VRAM** (4-bit GPU) · `82.8 MB` index RAM |
+| **Index / Parse Time (`450p`)** | *[TBD]* | `0.32s` chunk + **`19.74 min`** (`1,184.6s` rerun; `18.60 min` baseline CPU Ollama `bge-m3`, `884` chunks) + `0.35s` SQLite index | **`16.69 min`** (4-bit GPU) · `40.50s` PNG render |
 | **Index Disk Size (`450p`)** | *[TBD]* | **`6.03 MB`** (`sqlite-vec` + `FTS5` `.db`, **`13.8×` smaller** than Story 3) | **`83.02 MB`** (`339,142` patch vectors) |
-| **Avg Query Latency** | *[TBD]* | **`29.42s`** Hybrid+Rerank *(cached Stage-1 query vector + CPU `max_len=512` rerank)* · **`2.26s`** Dense CPU *(uncached)* · **`8.3 ms`** Hybrid RRF *(cached query vector)* · **`3.0 ms`** BM25 | **`20.12s/query`** (`1.29s` ret + `18.83s` GPU VLM) |
+| **Avg Query Latency** | *[TBD]* | **`27.75s` rerun / `29.42s` baseline** Hybrid+Rerank *(cached Stage-1 query vector + CPU `max_len=512` rerank)* · **`2.27s`** Dense CPU *(uncached)* · **`7.8 ms`** Hybrid RRF *(cached)* · **`1.9–2.1 ms`** BM25 | **`20.12s/query`** (`1.29s` ret + `18.83s` GPU VLM) |
 | **Role in Final System** | *[TBD]* | **Proposed core text/table retrieval backbone** *(untested proposals: pair with Story 1 OCR for scans & benchmark GPU `fp16` reranker)* | **Defer full-page VLM to Phase 2; use selective crop/scan routing** |
 
 ---

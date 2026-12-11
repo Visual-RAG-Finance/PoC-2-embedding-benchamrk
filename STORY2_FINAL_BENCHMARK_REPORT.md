@@ -7,11 +7,10 @@
 
 > **Scope, Baseline & Audit Note:** All experiments ran **100% locally** with zero cloud API calls on public financial PDFs. **SQL RBAC** (document ownership, company-wide vs. restricted visibility, user/group grants, and personal collection scoping) is **deferred to the backend build** (see [docs/diagrams/DATABASE.md](../docs/diagrams/DATABASE.md)).
 >
-> **Important Reproducibility Disclaimers (Preserved Original Baseline):**
-> - All quantitative results in Sections 3–4 below are preserved verbatim from the **original baseline run** ([results/story2_comparison_results.json](results/story2_comparison_results.json) and [results/story2_per_query.csv](results/story2_per_query.csv)), including failures and lower scores.
-> - Retrieval scores in the original baseline are **chunk-based** (multiple chunks from the same page occupy separate ranks), whereas Story 3 evaluates **unique pages**. Direct cross-story retrieval comparisons require the page-collapsed rerun (`run_story2_comparison.py` now records both chunk-based and page-collapsed metrics).
-> - Out-of-scope threshold results in the original baseline came from the **earlier double-sigmoid reranker implementation**. `pipeline/rerankers.py` now uses explicit raw-logit → single-sigmoid conversion; **any threshold claim for current code requires fresh validation**.
-> - All **OCR integration** and **GPU (`fp16`) speed** remarks below are **untested proposals**, not measured results.
+> **Important Reproducibility Disclaimers (Original Baseline + Verified Reproducible Rerun):**
+> - Original baseline files ([results/story2_comparison_results.json](results/story2_comparison_results.json) and [results/story2_per_query.csv](results/story2_per_query.csv)) are preserved **byte-for-byte untouched**, including failures and lower scores (chunk-based metrics & earlier double-sigmoid reranker).
+> - A fresh reproducible rerun (`results/story2_reproducible_results.json`, `results/story2_reproducible_per_query.csv`, `results/story2_reproducible_rankings.csv`) was executed on commit `fdd8c99` with verified raw PDF SHA-256 hashes (`7` PDFs, `450` pages), complete Top-20 rankings, **page-collapsed metrics** (`first_occurrence_max_score`), and **explicit raw-logit → single-sigmoid reranker conversion**.
+> - All **OCR integration** and **GPU (`fp16`) speed** remarks below remain **untested proposals**, not measured results.
 
 ---
 
@@ -77,6 +76,20 @@ Verifiable raw outputs: [results/story2_comparison_results.json](results/story2_
 
 *\*Cached timing disclosure: `Hybrid RRF` (`8.3 ms`) and `Hybrid + Reranked` (`29,418.8 ms`) reused the in-process cached query vector from the `Dense` step (`2,256.6 ms` avg). Uncached end-to-end Hybrid RRF / Hybrid+Reranked latency on CPU was not timed standalone and would add the query-embedding cost.*
 
+### 3.1b Verified Page-Based Metrics (`Q01–Q20`, Reproducible Rerun `results/story2_reproducible_results.json`)
+
+Collapsed from complete Top-20 chunk lists using **`first_occurrence_max_score`** (retaining the highest-ranked appearance of each unique `page_id`):
+
+| Strategy | Page Hit@1 | Page Hit@5 | Page MRR@5 | Page Mean Recall@5 | Page Complete Coverage@5 | Avg Latency (Rerun) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Standalone Dense (`BGE-M3` + `sqlite-vec`)** | **65.0%** (`13/20`) | **75.0%** (`15/20`) | **0.700** | **75.0%** | **75.0%** (`15/20`) | 2,267.1 ms |
+| **Standalone BM25 (`standard` tokenizer)** | 50.0% (`10/20`) | 65.0% (`13/20`) | 0.567 | 62.5% | 60.0% (`12/20`) | **2.1 ms** |
+| **Standalone BM25 (`financial` tokenizer)** | 50.0% (`10/20`) | 65.0% (`13/20`) | 0.567 | 62.5% | 60.0% (`12/20`) | **1.9 ms** |
+| **Hybrid RRF (`k=60`, `sqlite-vec` + `FTS5`)** | **65.0%** (`13/20`) | 65.0% (`13/20`) | 0.650 | 65.0% | 65.0% (`13/20`) | 7.8 ms* |
+| **Hybrid + Reranked (`bge-reranker-v2-m3`, CPU)** | 55.0% (`11/20`) | 70.0% (`14/20`) | 0.617 | 67.5% | 65.0% (`13/20`) | 27,745.2 ms* |
+
+*\*Cached timing disclosure: `Hybrid RRF` (`7.8 ms`) and `Hybrid + Reranked` (`27,745.2 ms`) reused the cached query vector from `Dense` (`2,267.1 ms`).*
+
 ### 3.2 Per-Category Breakdown (`Hybrid + Reranked`, All 24 Questions)
 
 | Category | Qs | Hit@1 | Hit@5 / Recall@5 | MRR@10 | Key Observation |
@@ -92,7 +105,7 @@ Verifiable raw outputs: [results/story2_comparison_results.json](results/story2_
 ### 3.3 Out-of-Scope Gate & `MIN_RELEVANCE_SCORE` Calibration (`Q21–Q24` — Separate Evaluation)
 
 - **Preserved earlier double-sigmoid baseline (`results/story2_comparison_results.json`):** In the original baseline run, an extra sigmoid was applied on top of already-sigmoided outputs, compressing `[0, 1]` into `[0.50, 0.731]`. Under that **earlier double-sigmoid implementation**, a threshold of `0.60` refused **missing-entity** queries (`Q21` Tesla, `Q23` NVIDIA FY25 → **`50.0%` OOS refusal**, `2/4`) with **`5.0%` (`1/20`)** false refusal on answerable queries (`Q15`, a zero-text scanned page).
-- **Current code status (UNVALIDATED):** `pipeline/rerankers.py` now forces explicit raw-logit output (`torch.nn.Identity()`) and applies a single deterministic sigmoid into `[0.0, 1.0]`. **No `MIN_RELEVANCE_SCORE` threshold has been validated on the current code yet** — fresh validation against `Q01–Q20` and `Q21–Q24` is required before locking any production cutoff.
+- **Current code validation (`results/story2_reproducible_results.json`, `score_mode=raw_logit_sigmoid`):** Forcing raw-logit output via `torch.nn.Identity()` and applying a single deterministic sigmoid produced `Q21 = 0.1764` (raw `-1.5406`), `Q23 = 0.0360` (raw `-3.2883`), `Q22 = 0.9662` (raw `+3.3540`), and `Q24 = 0.9992` (raw `+7.0739`). Across `MIN_RELEVANCE_SCORE ∈ [0.20, 0.50]`, Gate 1 achieved **`2/4 (50.0%)` OOS refusal** with **`1/20 (5.0%)` answerable false refusal** (sole false refusal: zero-text `Q15`, score `0.00018`; answerable median `0.9914`). At `0.60`, false refusals rose to `2/20 (10.0%)`.
 - **Why two gates are needed (structural observation):** `Q22` (MSCI FY2026 forecast) and `Q24` (El Paso FY2025) mention organizations that *exist* in the 2024 corpus, so retrieval surfaces their 2024 pages with high relevance scores. Blocking these requires **Stage-2 LLM `NOT_COVERED` prompt enforcement** *(untested proposal in this retrieval-only PoC)*.
 
 ---
