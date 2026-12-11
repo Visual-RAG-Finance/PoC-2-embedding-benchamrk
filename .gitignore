@@ -1,0 +1,14 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Generated benchmark caches (rebuilt deterministically via corpus fingerprints)
+data/cache/
+
+# Raw financial PDFs (keep .gitkeep; large binaries excluded from git)
+data/raw_pdfs/*.pdf
+!data/raw_pdfs/.gitkeep
