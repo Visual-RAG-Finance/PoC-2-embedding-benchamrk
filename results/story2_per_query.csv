@@ -1,0 +1,25 @@
+id,category,is_answerable,expected_page_ids,dense_rank,bm25_std_rank,bm25_fin_rank,hybrid_rank,reranked_rank,reranked_top1_page,reranked_sigmoid_score,reranked_total_ms
+Q01,digital_prose,True,2025032701037::p1,1,1,1,1,1,2025032701037::p1,0.731,28349.7
+Q02,digital_prose,True,2024-Annual-Comprehensive-Financial-Report::p14;2024-Annual-Comprehensive-Financial-Report::p18,1,2,2,1,2,2024-Annual-Comprehensive-Financial-Report::p9,0.731,29787.93
+Q03,digital_prose,True,MSCI 2024 Annual Report::p66,1,3,3,1,1,MSCI 2024 Annual Report::p66,0.731,29054.61
+Q04,digital_prose,True,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p3,1,1,1,1,1,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p3,0.7304,20507.92
+Q05,complex_table,True,FY24_Q4_Consolidated_Financial_Statements::p4,1,1,1,1,1,FY24_Q4_Consolidated_Financial_Statements::p4,0.7309,29798.69
+Q06,complex_table,True,2025032701037::p4,1,2,2,1,1,2025032701037::p4,0.731,27613.92
+Q07,complex_table,True,2024-Annual-Comprehensive-Financial-Report::p133,2,7,12,6,3,2024-Annual-Comprehensive-Financial-Report::p23,0.7238,28768.22
+Q08,complex_table,True,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p28,,,,,,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p26,0.7293,25646.7
+Q09,visual_chart,True,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p14,1,1,1,1,1,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p14,0.7298,24082.41
+Q10,visual_chart,True,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p13,1,1,1,1,2,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p18,0.6567,28269.87
+Q11,visual_chart,True,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p5,1,1,1,1,1,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p5,0.7251,20867.76
+Q12,visual_chart,True,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p20,1,1,1,1,1,MSC_General_Investor_Presentation_Fiscal_2024_Q4::p20,0.7083,29688.08
+Q13,visual_chart,True,MSCI 2024 Annual Report::p52,1,1,1,1,1,MSCI 2024 Annual Report::p52,0.7294,52014.63
+Q14,scanned_page,True,Annual-Audit-Report-2023-2024::p4,,,,,,MSCI 2024 Annual Report::p80,0.6436,47182.58
+Q15,scanned_page,True,Annual-Audit-Report-2023-2024::p3,,,,,,2025032701037::p70,0.5,27910.19
+Q16,scanned_page,True,P1648071cc8a050af18c651fbf05a712e93::p10;P1648071cc8a050af18c651fbf05a712e93::p9,1,1,1,1,1,P1648071cc8a050af18c651fbf05a712e93::p9,0.7306,24943.04
+Q17,scanned_page,True,P1648071cc8a050af18c651fbf05a712e93::p48,,,,,,P1648071cc8a050af18c651fbf05a712e93::p40,0.7307,27806.83
+Q18,calculation,True,FY24_Q4_Consolidated_Financial_Statements::p1,1,1,1,1,1,FY24_Q4_Consolidated_Financial_Statements::p1,0.7198,29272.11
+Q19,calculation,True,MSCI 2024 Annual Report::p3;MSCI 2024 Annual Report::p81,2,,,7,15,MSCI 2024 Annual Report::p66,0.7287,29147.48
+Q20,calculation,True,Annual-Audit-Report-2023-2024::p5,,,,,,P1648071cc8a050af18c651fbf05a712e93::p19,0.6654,27663.54
+Q21,out_of_scope,False,,,,,,,MSCI 2024 Annual Report::p110,0.544,24205.74
+Q22,out_of_scope,False,,,,,,,MSCI 2024 Annual Report::p99,0.7244,28745.25
+Q23,out_of_scope,False,,,,,,,MSCI 2024 Annual Report::p3,0.509,26756.76
+Q24,out_of_scope,False,,,,,,,2024-Annual-Comprehensive-Financial-Report::p71,0.7309,27158.52
