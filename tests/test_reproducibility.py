@@ -214,7 +214,14 @@ class TestReproducibility(unittest.TestCase):
         self.assertEqual(prov["questions"]["total_questions"], 24)
         self.assertEqual(prov["questions"]["answerable_count"], 20)
         self.assertEqual(prov["questions"]["unanswerable_count"], 4)
-        self.assertEqual(prov["corpus"]["raw_pdfs"]["status"], "raw_pdfs_missing")
+        self.assertIn(
+            prov["corpus"]["raw_pdfs"]["status"],
+            ("raw_pdfs_missing", "hashed_pages_unverified", "verified"),
+        )
+        if prov["corpus"]["raw_pdfs"]["status"] != "raw_pdfs_missing":
+            self.assertEqual(prov["corpus"]["raw_pdfs"]["count"], 7)
+            for item in prov["corpus"]["raw_pdfs"]["files"]:
+                self.assertEqual(len(item["sha256"]), 64)
         self.assertEqual(len(prov["questions"]["sha256"]), 64)
         self.assertEqual(len(prov["corpus_fingerprint"]), 64)
 

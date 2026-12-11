@@ -8,7 +8,7 @@
 > **Scope, Baseline & Audit Note:** All experiments ran **100% locally** with zero cloud API calls on public financial PDFs. **SQL RBAC** (document ownership, company-wide vs. restricted visibility, user/group grants, and personal collection scoping) is **deferred to the backend build** (see [docs/diagrams/DATABASE.md](../docs/diagrams/DATABASE.md)).
 >
 > **Important Reproducibility Disclaimers (Original Baseline + Verified Reproducible Rerun):**
-> - Original baseline files ([results/story2_comparison_results.json](results/story2_comparison_results.json) and [results/story2_per_query.csv](results/story2_per_query.csv)) are preserved **byte-for-byte untouched**, including failures and lower scores (chunk-based metrics & earlier double-sigmoid reranker).
+> - Original baseline files ([results/story2_comparison_results.json](../results/story2_comparison_results.json) and [results/story2_per_query.csv](../results/story2_per_query.csv)) are preserved **byte-for-byte untouched**, including failures and lower scores (chunk-based metrics & earlier double-sigmoid reranker).
 > - A fresh reproducible rerun (`results/story2_reproducible_results.json`, `results/story2_reproducible_per_query.csv`, `results/story2_reproducible_rankings.csv`) was executed on commit `fdd8c99` with verified raw PDF SHA-256 hashes (`7` PDFs, `450` pages), complete Top-20 rankings, **page-collapsed metrics** (`first_occurrence_max_score`), and **explicit raw-logit → single-sigmoid reranker conversion**.
 > - All **OCR integration** and **GPU (`fp16`) speed** remarks below remain **untested proposals**, not measured results.
 
@@ -152,6 +152,7 @@ In our earlier controlled ablation on 6 multi-company 2024 Annual Reports (`3,96
 ## 7. Verifiable Artifacts
 
 - **Cross-Story Comparison Table (Story 2 Filled):** [CAPSTONE_CROSS_STORY_COMPARISON_STORY2.md](CAPSTONE_CROSS_STORY_COMPARISON_STORY2.md)
-- **Raw Shared-Corpus JSON:** [results/story2_comparison_results.json](results/story2_comparison_results.json)
-- **Per-Query Shared-Corpus CSV (`Q01–Q24`):** [results/story2_per_query.csv](results/story2_per_query.csv)
-- **Modular Pipeline & Guides:** [benchmarks/00_BENCHMARK_ARCHITECTURE.md](benchmarks/00_BENCHMARK_ARCHITECTURE.md), [POC_EVALUATION_PLAN.md](POC_EVALUATION_PLAN.md), [PIPELINE_TESTING_GUIDE.md](PIPELINE_TESTING_GUIDE.md)
+- **Raw Shared-Corpus JSON (Original Baseline):** [results/story2_comparison_results.json](../results/story2_comparison_results.json)
+- **Per-Query Shared-Corpus CSV (Original Baseline):** [results/story2_per_query.csv](../results/story2_per_query.csv)
+- **Reproducible Rerun Outputs:** [results/story2_reproducible_results.json](../results/story2_reproducible_results.json), [results/story2_reproducible_per_query.csv](../results/story2_reproducible_per_query.csv), [results/story2_reproducible_rankings.csv](../results/story2_reproducible_rankings.csv)
+- **Modular Pipeline & Guides:** [benchmarks/00_BENCHMARK_ARCHITECTURE.md](../benchmarks/00_BENCHMARK_ARCHITECTURE.md), [POC_EVALUATION_PLAN.md](../docs/guides/POC_EVALUATION_PLAN.md), [PIPELINE_TESTING_GUIDE.md](../docs/guides/PIPELINE_TESTING_GUIDE.md)
